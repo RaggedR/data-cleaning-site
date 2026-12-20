@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Cleaning — style gallery</title>
+<style>
+/* ---------- fonts ---------- */
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,ui-serif,serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+/* ---------- theme token blocks (blue family) ---------- */
+body[data-theme="navy"]{            /* dark blue, warm, calm — the trustworthy dark */
+  --bg:#0d1b2a;--panel:#152a40;--fg:#e8eef6;--muted:#8fa6bd;--border:#20394f;
+  --accent:#5ea9ff;--accent-soft:#132a42;--before:#ff8a8a;--after:#55d6a0;
+  --body-font:var(--sans);--head-font:var(--sans);--data-font:var(--mono);
+  --radius:12px;--measure:740px;--head-weight:700;--head-track:-0.015em;--pad:clamp(1.3rem,4vw,3rem);
+}
+body[data-theme="ink"]{             /* near-black, electric blue, mono, dense, sharp */
+  --bg:#070a0f;--panel:#0f141c;--fg:#cdd6e3;--muted:#6f7d90;--border:#1b2430;
+  --accent:#58a6ff;--accent-soft:#0d1620;--before:#ff6b6b;--after:#3fe0a0;
+  --body-font:var(--sans);--head-font:var(--mono);--data-font:var(--mono);
+  --radius:4px;--measure:760px;--head-weight:600;--head-track:-0.005em;--pad:clamp(1.3rem,4vw,3rem);
+}
+body[data-theme="oxford"]{          /* deep royal/indigo dark, serif headings, premium, airy */
+  --bg:#0a1026;--panel:#121a3a;--fg:#e9ecf7;--muted:#9aa3c7;--border:#232c52;
+  --accent:#9bb4ff;--accent-soft:#141c3c;--before:#ffa0a0;--after:#7fe0b0;
+  --body-font:var(--sans);--head-font:var(--serif);--data-font:var(--mono);
+  --radius:6px;--measure:700px;--head-weight:600;--head-track:-0.01em;--pad:clamp(1.5rem,5vw,3.6rem);
+}
+body[data-theme="daylight"]{        /* light blue on white — the light contender */
+  --bg:#ffffff;--panel:#eff5fe;--fg:#0a2540;--muted:#5a6b7b;--border:#dbe6f3;
+  --accent:#2563eb;--accent-soft:#e8f0fe;--before:#d4453d;--after:#1a8a5a;
+  --body-font:var(--sans);--head-font:var(--sans);--data-font:var(--mono);
+  --radius:12px;--measure:740px;--head-weight:700;--head-track:-0.015em;--pad:clamp(1.3rem,4vw,3rem);
+}
+
+/* ---------- base layout ---------- */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body-font);
+  line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s;
+  scrollbar-width:thin;scrollbar-color:var(--border) var(--bg)}
+/* themed scrollbars (WebKit) so they don't glare white on the dark themes */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+.toc::-webkit-scrollbar-track,.post pre::-webkit-scrollbar-track{background:var(--panel)}
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:saturate(1.3) blur(8px);border-bottom:1px solid var(--border);
+  padding:.7rem clamp(1rem,4vw,2.2rem)}
+.topbar-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{font-family:var(--head-font);font-weight:var(--head-weight);letter-spacing:var(--head-track);
+  font-size:1.05rem;white-space:nowrap}
+.brand .dot{color:var(--accent)}
+.switch{display:flex;gap:.4rem;flex-wrap:wrap;margin-left:auto}
+.theme-btn{font-family:var(--body-font);font-size:.82rem;cursor:pointer;
+  padding:.4rem .8rem;border-radius:999px;border:1px solid var(--border);
+  background:var(--panel);color:var(--muted);transition:all .15s}
+.theme-btn:hover{color:var(--fg);border-color:var(--accent)}
+.theme-btn[aria-pressed="true"]{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600}
+.hint{width:100%;margin-top:.45rem;font-size:.8rem;color:var(--muted)}
+.hint .theme-desc{display:none}.hint .theme-desc.on{display:inline;color:var(--fg)}
+
+.layout{display:grid;grid-template-columns:250px 1fr;gap:clamp(1rem,3vw,2.5rem);
+  max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,2.2rem)}
+.toc{position:sticky;top:5.2rem;align-self:start;height:calc(100vh - 6rem);overflow:auto;
+  padding:1.4rem 0;font-size:.85rem}
+.toc-head{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 .6rem}
+.toc-link{display:block;padding:.4rem .6rem;border-radius:var(--radius);color:var(--fg);
+  text-decoration:none;border:1px solid transparent}
+.toc-link:hover{background:var(--panel);border-color:var(--border)}
+.toc-kind{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.toc-title{font-weight:600}
+.content{min-width:0;padding:2rem 0 6rem}
+
+/* ---------- posts ---------- */
+.post{max-width:var(--measure);margin:0 auto 5rem;padding:var(--pad);
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius)}
+/* raised cards for the dark themes */
+body[data-theme="navy"] .post{background:#102234}
+body[data-theme="ink"] .post{background:#0b0f16}
+body[data-theme="oxford"] .post{background:#0e1630}
+body[data-theme="daylight"] .post{box-shadow:0 1px 3px rgba(10,37,64,.06)}
+
+.post-kind{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);
+  font-family:var(--data-font);margin-bottom:1.2rem}
+.post h1{font-family:var(--head-font);font-weight:var(--head-weight);letter-spacing:var(--head-track);
+  line-height:1.12;font-size:clamp(1.8rem,4.5vw,2.7rem);margin:.2rem 0 1rem}
+.post h2{font-family:var(--head-font);font-weight:var(--head-weight);letter-spacing:var(--head-track);
+  line-height:1.2;font-size:clamp(1.25rem,3vw,1.6rem);margin:2.4rem 0 .8rem}
+.post h3{font-family:var(--head-font);font-weight:var(--head-weight);font-size:1.12rem;margin:1.8rem 0 .5rem}
+.post p,.post li{font-size:1.02rem}
+.post a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.post a:hover{border-bottom-color:var(--accent)}
+.post em{font-style:italic}.post strong{font-weight:700}
+body[data-theme="oxford"] .post h1{font-size:clamp(2.1rem,6vw,3.3rem)}
+body[data-theme="ink"] .post h1,body[data-theme="ink"] .post h2{text-transform:none}
+
+/* code + data = the money-shot surfaces */
+.post :not(pre)>code{font-family:var(--data-font);font-size:.86em;background:var(--accent-soft);
+  color:var(--fg);padding:.12em .4em;border-radius:5px;border:1px solid var(--border)}
+.post pre{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1rem 1.1rem;overflow:auto;font-family:var(--data-font);font-size:.86rem;line-height:1.5}
+.post pre code{font-family:var(--data-font)}
+body[data-theme="ink"] .post pre{background:#05080c}
+body[data-theme="navy"] .post pre{background:#0c1a2a}
+body[data-theme="oxford"] .post pre{background:#0a1430}
+.post blockquote{margin:1.4rem 0;padding:.4rem 0 .4rem 1.2rem;border-left:3px solid var(--accent);
+  color:var(--muted);font-style:italic}
+.post hr{border:none;border-top:1px solid var(--border);margin:2.6rem 0}
+
+/* tables — where before/after shines */
+.post table{width:100%;border-collapse:collapse;margin:1.4rem 0;font-family:var(--data-font);
+  font-size:.86rem;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.post th{background:var(--panel);text-align:left;font-weight:700;padding:.6rem .8rem;
+  border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--muted)}
+.post td{padding:.55rem .8rem;border-bottom:1px solid var(--border);vertical-align:top}
+.post tr:last-child td{border-bottom:none}
+.post ul,.post ol{padding-left:1.3rem}.post li{margin:.3rem 0}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;height:auto;border-bottom:1px solid var(--border)}
+  .switch{margin-left:0}
+}
+</style>
+</head>
+<body data-theme="navy">
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">clean<span class="dot">.</span>data</div>
+    <div class="switch"><button class="theme-btn" data-set="navy">Navy Trust</button><button class="theme-btn" data-set="ink">Ink Terminal</button><button class="theme-btn" data-set="oxford">Oxford</button><button class="theme-btn" data-set="daylight">Daylight</button></div>
+    <div class="hint">Style: <span class="theme-desc" data-for="navy">Dark blue, warm &amp; calm — the trustworthy dark</span><span class="theme-desc" data-for="ink">Near-black, electric blue, mono — exacting</span><span class="theme-desc" data-for="oxford">Deep royal blue, serif headings — premium</span><span class="theme-desc" data-for="daylight">Light blue on white — airy, the light option</span> &nbsp;·&nbsp; same content, four looks — flip and compare.</div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="toc">
+    <p class="toc-head">Posts</p>
+    <a class="toc-link" href="#post-0"><span class="toc-kind">Blog · Authority</span><span class="toc-title">The 13 Horrors of Dirty Data</span></a><a class="toc-link" href="#post-1"><span class="toc-kind">Pillar</span><span class="toc-title">What Data Cleaning Actually Is (and When You Need It)</span></a><a class="toc-link" href="#post-2"><span class="toc-kind">Customer · CRM</span><span class="toc-title">Your CRM has three Bob Smiths. Only one of them is real.</span></a><a class="toc-link" href="#post-3"><span class="toc-kind">Customer · Catalog</span><span class="toc-title">Three suppliers, three spreadsheets, one product nobody can find</span></a><a class="toc-link" href="#post-4"><span class="toc-kind">Customer · Leads</span><span class="toc-title">Your scraped lead list is lying to you about how big it is</span></a><a class="toc-link" href="#post-5"><span class="toc-kind">Customer · Transactions</span><span class="toc-title">Your bank export isn&#x27;t data. It&#x27;s a code you have to crack by hand.</span></a><a class="toc-link" href="#post-6"><span class="toc-kind">Customer · Survey</span><span class="toc-title">You ran the survey. Now 800 open-ended answers are due Friday.</span></a><a class="toc-link" href="#post-7"><span class="toc-kind">Customer · Résumé</span><span class="toc-title">200 résumés, 200 layouts, due Friday</span></a>
+  </nav>
+  <main class="content"><article id="post-0" class="post"><div class="post-kind">Blog · Authority</div><h1>The 13 Horrors of Dirty Data</h1>
+<p><em>A field guide to what you're actually up against — and why "it's just a bit
+messy" is the most expensive sentence in business.</em></p>
+<p>Everyone thinks their spreadsheet is <em>a little</em> untidy. A few duplicates, some
+blank cells, nothing a rainy afternoon won't fix. Then the rainy afternoon
+becomes a week, the week turns up a second file that disagrees with the first,
+and somewhere in there an email goes out addressed to "Dear {{FirstName}}."</p>
+<p>Dirty data isn't one problem. It's thirteen specific monsters, most of them
+invisible until they've already bitten. Here's the bestiary.</p>
+<h3>1. The Mojibake Curse</h3>
+<p>You open the file and <code>café</code> has become <code>cafÃ©</code>, <code>naïve</code> reads <code>naïve</code>, and
+every apostrophe is now <code>â€™</code>. Nothing is actually corrupted — the bytes are
+fine. One program saved the file as UTF-8, another read it as Windows-1252, and
+your accents got possessed. It spreads the instant anyone opens the file in the
+wrong tool, which is always.</p>
+<h3>2. The Invisible Guests</h3>
+<p>Two cells both say <code>Acme Ltd</code>. They are not equal. One has a trailing space; the
+other has a <em>non-breaking</em> space impersonating a normal one, plus a zero-width
+character you physically cannot see. Your de-duplication finds nothing to merge.
+Your join silently drops half the rows. The data looks identical to every human
+and unequal to every computer.</p>
+<h3>3. The Doppelgänger</h3>
+<p><code>Аpple</code> and <code>Apple</code>. Identical, surely? The first begins with a Cyrillic <em>А</em> —
+different character, same picture. Homoglyphs sail straight past any matching
+you throw at them, and nobody — not you, not your eyes, not a tidy little
+script — can tell them apart by looking.</p>
+<h3>4. Schrödinger's Null</h3>
+<p>A field is empty. Or it says <code>NULL</code>. Or <code>N/A</code>, <code>n/a</code>, <code>#N/A</code>, <code>-</code>, <code>none</code>,
+<code>TBD</code>, <code>unknown</code>, <code>?</code>, <code>0</code>, or a date of birth of <code>1/1/1900</code>. "Missing" is a
+dozen different strings that all mean missing — plus a few that only <em>look</em>
+missing but are real, and at least one genuine value that looks like missing.
+Count them wrong and every number you report is wrong.</p>
+<h3>5. The Date That Refuses to Commit</h3>
+<p><code>03/04/2025</code>. The 3rd of April, or the 4th of March? You cannot know. And the
+column contains both, because one person entering data was in London and one was
+in New York. No cleverness recovers the truth from the value alone — only
+context can, and context is precisely what a flat file throws away.</p>
+<h3>6. The Number That Lies</h3>
+<p><code>1,000.50</code> or <code>1.000,50</code>? <code>(1,250.00)</code> means <em>minus</em> 1,250 if you speak
+Accounting. Excel has quietly turned your product code <code>00042</code> into <code>42</code>, your
+long reference number into <code>1.23E+11</code>, and — a real, industry-wide
+catastrophe — the gene <em>SEPT1</em> into the date <em>1-Sep</em>. Your numbers are wearing
+costumes.</p>
+<h3>7. The CSV That Fights Back</h3>
+<p>A comma inside a quoted field. A quote inside the quote. A line break in the
+middle of one record, splitting it across three rows. A European "CSV" delimited
+with semicolons. A header row halfway down the file, where someone stapled two
+exports together. The file <em>looks</em> like a table. It is a trap shaped like a
+table.</p>
+<h3>8. The Formula That Attacks</h3>
+<p>One cell begins with <code>=</code>. Open the file in Excel and it doesn't display — it
+<em>runs</em>. <code>=cmd|'/c calc'!A1</code> is a data-cleaning problem that is also a security
+incident. A clean pipeline defuses these before they ever reach a spreadsheet. A
+careless one hands your finance team a loaded gun.</p>
+<h3>9. The Company With a Thousand Faces</h3>
+<p><code>IBM</code>. <code>I.B.M.</code> <code>International Business Machines</code>. <code>IBM Corp.</code> <code>ibm</code>. Five rows,
+one company — and your "revenue by account" report is now confidently,
+invisibly wrong, splitting a single relationship into five and under-counting
+every one of them.</p>
+<h3>10. Bob, Robert, and Bob Again</h3>
+<p><code>Bob Smith</code>, <code>Robert Smith</code>, and <code>Bob Smith</code> again (that third one a genuine
+duplicate from a different source). Is <code>Jon Smith</code> the same as <code>Jonathan Smith</code>?
+Sometimes. Is <em>this</em> <code>John Smith</code> the same as <em>that</em> one at the same company?
+Sometimes — and sometimes they are two different real people, and merging them
+is the mistake. This is the monster that looks easy and isn't. Guess too eagerly
+and you delete a real customer.</p>
+<h3>11. The Value in the Wrong Box</h3>
+<p>The phone number is in the email field. The entire address is crammed into
+"Company." One cell reads <code>John Smith john@x.com 555-1234</code> and expects you to
+sort it out. And scattered all through it: <code>Mickey Mouse</code>, <code>asdf</code>,
+<code>test@test.com</code>, <code>(555) 555-5555</code>, and a salesperson's note — <code>DO NOT CALL –
+rude</code> — sitting quietly in the surname column.</p>
+<h3>12. The Name That Broke the Airline</h3>
+<p>A real person's surname is <code>Null</code>, and it crashes software that never expected
+it. Another has no house number, because their country doesn't use them. A phone
+number is <code>1-800-FLOWERS</code> — letters and all. An email address has two <code>@</code> signs
+and is still perfectly valid. <code>de la Cruz</code> is one surname, not three. Every
+assumption you hold about names, addresses and phone numbers is false for
+someone — and that someone is in your file.</p>
+<h3>13. The One You Haven't Found Yet</h3>
+<p>This is the real horror. The list isn't thirteen — it's infinite. Every dataset
+hides a new monster nobody has catalogued, and you meet it the week after you
+swore the data was finally clean. The people who clean data for a living aren't
+the ones who've memorised every edge case. They're the ones who stopped
+believing there's a last one.</p>
+<hr />
+<h2>So what do you actually do about it?</h2>
+<p>Honestly? Much of this you <em>can</em> grind through yourself, given enough weekends
+and a high tolerance for despair. But some of it — the doppelgängers, the
+Bob-versus-Robert judgment calls, the value stuffed in the wrong box — defeats
+scripts and spreadsheets outright, because it needs <em>judgment</em>, not rules.</p>
+<p>That's the part we do. We don't sell you a tool and wish you luck; we hand the
+file back clean, with the judgment calls <strong>flagged, not buried</strong>. And we'll tell
+you plainly what we <em>couldn't</em> resolve — because the only thing worse than dirty
+data is clean-<em>looking</em> data you've been told to trust.</p>
+<p>Want the full field guide as a PDF — or just send us 100 of your worst rows and
+watch what comes back?</p></article><article id="post-1" class="post"><div class="post-kind">Pillar</div><h1>What Data Cleaning Actually Is (and When You Need It)</h1>
+<p>Most people meet data cleaning the same way: a file that was supposed to take
+five minutes has eaten the afternoon, the mail-merge went out broken, or a
+migration stalled because the "simple" customer list turned out to be anything
+but. "It's just a bit messy" is how it starts. It's rarely how it ends.</p>
+<p>This page is the short version of what data cleaning is, where it bites, and
+what <em>good</em> cleaning actually looks like — with links to go deeper on whatever
+matches the file currently ruining your week.</p>
+<h2>What it is</h2>
+<p>Data cleaning is turning messy, real-world data into data you can actually
+<em>use</em> — deduplicated, consistent, correctly formatted, correctly categorised,
+and trustworthy enough to make decisions on. The mechanical part (fixing
+spacing, standardising capitalisation) is easy. The part that matters is the
+<strong>judgment</strong>: deciding that "Bob Smith" and "Robert Smith" are one person but
+<em>these</em> two "John Smith"s are not; that "AMZN MKTP US*2H4KD9" is Amazon; that
+"too expensive," "the cost," and "price" are all the same survey theme. That is
+where messy data stops being a formatting problem and starts being a <em>reasoning</em>
+problem — and it's the part scripts and spreadsheets can't do.</p>
+<h2>What it costs you to ignore</h2>
+<p>Dirty data doesn't announce itself. It leaks out as bounced emails and a
+scorched sender reputation, as a sales rep emailing the same prospect twice, as
+a revenue report that splits one customer across five spellings and under-counts
+them all, as a month-end close that takes three days instead of one, as a
+migration that fails on the one record nobody checked. The cost is almost never
+the cleaning. It's the decisions made on data you <em>thought</em> was clean.</p>
+<h2>The kinds of mess</h2>
+<p>The problems fall into recognisable families — encoding gremlins, invisible
+characters, dates that could mean two things, numbers wearing costumes, the
+duplicates that only <em>look</em> like duplicates. We catalogue the full bestiary in
+<strong><a href="13-horrors-of-dirty-data.md">The 13 Horrors of Dirty Data</a></strong> if you want to
+know exactly what you're up against.</p>
+<h2>Where it bites — the six usual suspects</h2>
+<p>Most of the data that needs cleaning lives in one of six places. Each links to
+what cleaning it actually looks like:</p>
+<ul>
+<li><strong><a href="customer/01-crm.md">CRM &amp; contact lists</a></strong> — duplicates, dead emails, the
+  same company spelled five ways.</li>
+<li><strong><a href="customer/02-product-catalog.md">Product catalogs</a></strong> — clashing supplier
+  feeds, specs buried in titles, units all over the place.</li>
+<li><strong><a href="customer/03-lead-list.md">Scraped lead lists</a></strong> — junk rows, fake
+  addresses, the same person scraped three times.</li>
+<li><strong><a href="customer/04-transactions.md">Bank &amp; card transactions</a></strong> — cryptic
+  descriptors turned into clean merchant names and categories.</li>
+<li><strong><a href="customer/05-survey.md">Survey &amp; free-text responses</a></strong> — hundreds of
+  open-ended answers sorted into themes, with any personal info redacted.</li>
+<li><strong><a href="customer/06-resume.md">Résumés &amp; applicant data</a></strong> — messy CVs turned into
+  structured, searchable candidate records.</li>
+</ul>
+<h2>What <em>good</em> cleaning looks like</h2>
+<p>Three things separate a clean job from a dangerous one:</p>
+<ol>
+<li><strong>Judgment, applied — and flagged, not buried.</strong> The hard calls (merge or
+   don't? which record wins?) get made with care, and the ones we're unsure
+   about come back <em>flagged for your review</em>, not silently decided.</li>
+<li><strong>Honesty about the limits.</strong> We'll tell you what we couldn't resolve,
+   because the only thing worse than dirty data is clean-<em>looking</em> data you've
+   been told to trust.</li>
+<li><strong>Your data handled safely.</strong> Clear handling, deletion after delivery, and a
+   straight answer about exactly what happens to your file.</li>
+</ol>
+<h2>How working with us goes</h2>
+<p>Send us a sample → we clean it and show you the before/after → you approve the
+scope and price → we do the rest. You can start by sending your worst 100 rows
+and watching what comes back, free.</p>
+<p><strong>[Send us a sample →]</strong></p></article><article id="post-2" class="post"><div class="post-kind">Customer · CRM</div><h1>Your CRM has three Bob Smiths. Only one of them is real.</h1>
+<p>Open any CRM that's had two imports and a trade-show scan, and you'll find it: "Bob Smith" from the website form, "Robert Smith" from sales' manual entry, and "R. Smith" from the conference badge scanner. Same person. Three records. Two reps have probably already called him, independently, thinking they each found a lead. Your pipeline report counts his deal twice. Your "qualified contacts" number is a lie your CRM tells you by accident, every single day.</p>
+<p>This is not an edge case. In most CRMs that have been live for more than a year, 15–30% of contacts are duplicates like this. It's just what happens when data comes from five different directions and nobody's job is to reconcile it.</p>
+<p><strong>Here's what that actually looks like, before and after:</strong></p>
+<p><em>Before — two separate rows in your export:</em></p>
+<pre><code>Bob Smith, bsmith@acme.com, Acme Corp, Sales Mgr
+Robert Smith, robert.smith@acme.com, Acme Corporation, Sales Manager
+</code></pre>
+<p><em>After — one contact, with the work shown:</em></p>
+<pre><code>Robert Smith — Acme Corp — VP of Sales
+✓ Merged from 2 records (94% confidence)
+✓ Both source emails kept on file, one set as primary
+✓ Company name matched across &quot;Acme Corp&quot; and &quot;Acme Corporation&quot;
+</code></pre>
+<p>Nothing gets silently thrown away. You can see exactly what was merged and why — because the last time you tried a "dedupe" tool, it either missed obvious duplicates or merged two different people into one, and you stopped trusting it.</p>
+<p><strong>What we tidy up, in plain terms:</strong>
+- Spotting that "Bob," "Robert," and "Bobby Smith" are the same person — and knowing when two "John Smiths" at the same company genuinely aren't
+- Merging the five different ways "IBM," "I.B.M.," and "International Business Machines" got typed into one company
+- Fixing job titles like "Sr. Dir of Sls" into something your sales-ops dashboard can actually group by
+- Catching bad emails before you send to them — typos, dead addresses, and <code>info@</code> inboxes mistakenly filed as a person
+- Pulling opt-out requests buried in name fields (yes, this happens — "John Smith, please remove") into a proper do-not-contact flag, instead of losing the request when the field gets cleaned</p>
+<p><strong>Why it's worth paying for:</strong> every bounced or role-address email on a cold list dings your sender reputation for the <em>whole domain</em>, not just that message. Agencies pay per-contact for enrichment and per-contact for ad platform uploads — so deduping before upload is money back, directly. And a forecast built on contacts that are quietly double-counted isn't a forecast, it's a guess with a decimal point.</p>
+<p><strong>What we won't promise:</strong> a perfectly clean list on the first pass, or that every judgment call will match yours. Some near-duplicates genuinely need a human eye — two different people who happen to share a name and company do exist, and we'd rather flag that for you than force a merge and guess wrong. You'll get confidence scores and the original data kept alongside every change, so you're never just trusting a black box.</p>
+<p>Send us your worst CRM export — the one you're embarrassed to show anyone — and we'll clean a sample of it for free so you can see the before and after yourself. No commitment, just proof.</p></article><article id="post-3" class="post"><div class="post-kind">Customer · Catalog</div><h1>Three suppliers, three spreadsheets, one product nobody can find</h1>
+<p>You know the drill. Supplier A sends you a spreadsheet with <code>product_name</code>, <code>vendor</code>, <code>cat</code>, <code>price_usd</code>. Supplier B sends <code>Title</code>, <code>Manufacturer</code>, <code>Dept/SubDept</code>, <code>Cost (AUD)</code>. Supplier C just dumps everything into one <code>description</code> field and walks away.</p>
+<p>Somewhere in there is the same water bottle, listed three times under three different SKUs, in two different currencies, with its colour and capacity buried inside a title instead of sitting in a column where your website can actually use it. Multiply that by a few hundred products and you've got a catalog that looks full but isn't really usable — duplicate listings splitting your reviews and stock counts, "categories" that are just the word "Misc," and sizes written four different ways in the same column.</p>
+<p><strong>Here's what that looks like before and after.</strong></p>
+<p>Before, from two different supplier feeds:</p>
+<ul>
+<li>Supplier A: <code>product_name: "HydroFlo SS Bottle 500ml Red"</code>, <code>vendor: "HydroFlo"</code>, <code>cat: "Bottles"</code>, <code>price_usd: 14.99</code></li>
+<li>Supplier B: <code>Title: "Hydro-Flo Stainless Steel Water Bottle - Red (500 mL)"</code>, <code>Manufacturer: "HYDROFLO INC."</code>, <code>Dept: "Kitchen/Drinkware"</code>, <code>Cost: "AUD 22.50"</code></li>
+</ul>
+<p>Two rows, two schemas, no shared ID. A spreadsheet merge would miss this entirely — the brand name is spelled three different ways and neither feed has a column that lines up with the other.</p>
+<p>After:</p>
+<ul>
+<li><strong>Brand:</strong> HydroFlo</li>
+<li><strong>Category:</strong> Kitchen &amp; Dining &gt; Drinkware &gt; Water Bottles</li>
+<li><strong>Title:</strong> Stainless Steel Water Bottle</li>
+<li><strong>Attributes:</strong> colour: Red · material: Stainless Steel · capacity: 500 ml</li>
+<li><strong>One product, two supplier quotes:</strong> $14.99 USD from Supplier A, $22.50 AUD (≈$14.60 USD) from Supplier B</li>
+</ul>
+<p>One listing. Both prices attached to it, so you can actually compare them.</p>
+<h2>What we tidy up</h2>
+<ul>
+<li>Pull the size, colour, and material out of a messy title into their own fields</li>
+<li>Match the same brand across five different spellings (<code>Hydro-Flo</code>, <code>HYDROFLO</code>, <code>hydroflo®</code>…) to one</li>
+<li>Turn <code>12 in</code>, <code>30.5cm</code>, and <code>12"</code> into the same number, so your sizes actually line up</li>
+<li>Spot the same product listed twice under two different SKUs from two different suppliers, and merge them</li>
+<li>Give every product a real category instead of a blank field or "Misc"</li>
+<li>Strip the stray HTML tags out of descriptions pasted in from a supplier's website</li>
+</ul>
+<h2>Why it matters</h2>
+<p>A catalog like this sells more because customers can actually filter it — by size, by material, by colour — instead of hitting a wall of "Misc." You stop paying for the same product's reviews and stock to live in two disconnected listings. And your team stops manually retyping the same ten fields every time a new supplier feed lands in your inbox.</p>
+<h2>What we won't promise</h2>
+<p>We won't tell you every row comes back perfect. Catalog data is judgment-heavy — some titles are ambiguous, some suppliers genuinely don't say what colour a product is. What we will do is fix the vast majority automatically, flag the genuinely unclear cases instead of guessing silently, and show you exactly what changed so nothing gets touched behind your back.</p>
+<h2>See it on your own catalog</h2>
+<p>Send us a sample of one supplier feed — even a messy one — and we'll clean it and send it back, free, no commitment. Or grab 15 minutes with us and we'll walk through what your catalog would look like tidied up.</p></article><article id="post-4" class="post"><div class="post-kind">Customer · Leads</div><h1>Your scraped lead list is lying to you about how big it is</h1>
+<p>You bought a list of 5,000 "leads," or your team scraped them off LinkedIn and a conference attendee page. You're about to load them into your outreach tool and start sending. Here's the problem: a chunk of that list was never a real person. Another chunk is the same person twice, captured by two different scrapes a month apart. And a chunk of the "real" rows are <code>sales@</code> and <code>info@</code> inboxes that will never read a cold email from a stranger — let alone reply to one. Send to all of it anyway, and you're not just wasting outreach hours. You're training Gmail and Outlook to flag your sending domain as spam, for every message after this one too.</p>
+<p><strong>Here's what that actually looks like, before and after:</strong></p>
+<p><em>Before — three rows straight off the scrape:</em></p>
+<pre><code>Mickey Mouse, Disney, test@test.com, (555) 555-5555
+jsmith@gmial.com, Acme Corp
+sales@acme-example.com, Acme Corp
+</code></pre>
+<p><em>After — sorted into what they actually are:</em></p>
+<pre><code>Row 1 → removed. junk_flag = true
+  reason: &quot;placeholder name + test-domain email + fake phone pattern&quot;
+
+Row 2 → email_valid_syntax = false, email_deliverability = undeliverable
+  reason: &quot;gmial.com is a typo of gmail.com&quot;
+
+Row 3 → email_type = role, routed to do-not-cold-email
+  (a human didn't write this address, and won't read it either)
+</code></pre>
+<p>Nothing vanishes silently — every removal or flag comes with a reason, so you can see the call we made instead of just trusting a smaller file.</p>
+<p><strong>What we tidy up, in plain terms:</strong>
+- Spot and drop the fake rows — "Mickey Mouse," <code>test@test.com</code>, <code>(555) 555-5555</code>, and the other honeypot and placeholder rows that scrapers pick up from test pages
+- Check emails for the typos and dead patterns that bounce — <code>jsmith@gmial.com</code>, <code>jane@acme</code> with no <code>.com</code> on the end
+- Tell "a real person" apart from "a shared inbox" — <code>jane.doe@acme.com</code> gets a message, <code>sales@acme.com</code> doesn't
+- Split one scraped blob like <code>"Jane Smith Senior Product Manager at Acme Corp Greater Boston Area"</code> into clean name, title, company, and city columns
+- Catch the same person showing up twice from two scrapes, weeks apart, with a slightly different job title each time — and merge them into one lead instead of two outreach touches</p>
+<p><strong>Why it's worth paying for:</strong> every email that bounces or lands in a spam trap counts against your <em>whole sending domain</em>, not just that one message — enough bad addresses and your next campaign starts in everyone's spam folder before it's even sent. Every row an SDR calls or emails twice is a wasted touch in a sequence that's supposed to feel personal, not sloppy. And every hour your team spends manually weeding out "Mickey Mouse" is an hour not spent talking to someone who might actually buy.</p>
+<p><strong>What we won't promise:</strong> that every email we clear is guaranteed to land in an inbox — we check syntax, patterns, and known-bad domains, not a live test against someone's actual mail server, so "deliverable" means "worth sending to," not "certified." And a few genuine duplicates or edge-case rows will need your eyes, not ours — two different people can share a name and a company, and we'd rather flag that for a human than guess and merge the wrong two leads into one.</p>
+<p>Send us your next scraped list before you load it into your outreach tool, and we'll clean a sample for free — so you see exactly what we caught, and what it would have cost you to send to it as-is.</p></article><article id="post-5" class="post"><div class="post-kind">Customer · Transactions</div><h1>Your bank export isn't data. It's a code you have to crack by hand.</h1>
+<p>Open last month's card statement and you'll see it: <code>AMZN MKTP US*2H4KD9</code>. <code>SQ *BLUE BOTTLE 0421 SF CA</code>. <code>TST* JOES DINER #0042 AUSTIN TX</code>. Every one of those is a real transaction, and every one of them means nothing to QuickBooks, nothing to Xero, and nothing to the client who's going to ask "what is this?" when they see your categorisation. So you do what every bookkeeper does: you open a new browser tab, you Google the cryptic bit, and you hand-code the line. Then you do it again for the next 200 rows. Every month. Forever.</p>
+<p><strong>Here's the transformation that ends that:</strong></p>
+<p><em>Before — straight off the bank export:</em></p>
+<pre><code>AMZN MKTP US*2H4KD9                    -47.82
+SQ *BLUE BOTTLE 0421 SF CA             -6.25
+WALMART ST#4923 ID:88293 POS:001       -112.40
+ADOBE *CREATIVE CLD                    -54.99
+TST* JOES DINER #0042 AUSTIN TX        -31.70
+</code></pre>
+<p><em>After — coded and ready for the ledger:</em></p>
+<pre><code>Amazon · Office Supplies               -47.82
+Blue Bottle Coffee · Meals &amp; Entertainment   -6.25
+Walmart · Groceries &amp; Supplies         -112.40
+Adobe Creative Cloud · Software Subscriptions  -54.99
+Joe's Diner · Meals &amp; Entertainment    -31.70
+</code></pre>
+<p>That's five minutes of detective work per client, gone, per transaction, every month, for as long as the account is open.</p>
+<p><strong>What we tidy up, in plain terms:</strong>
+- Turning the cryptic processor string into the real merchant name — and the right one, even when the same merchant shows up ten different ways (<code>AMZN MKTP US*</code>, <code>AMAZON.COM</code>, <code>AMZN DIGITAL*</code>) across ten different transactions
+- Assigning a spend category that matches your chart of accounts, not just a guess at the brand
+- Catching duplicate rows where the same purchase shows up once as "pending" and once as "posted" — so you're not double-counting a coffee as two coffees
+- Netting refunds against the original purchase, even when the refund's descriptor doesn't match the purchase's
+- Standardising every date and amount — <code>3/4/25</code>, <code>04-MAR-2025</code>, and a stray Excel serial number like <code>45719</code> all become one format, and <code>(1,250.00)</code>, <code>-1250.00</code>, and <code>1250.00 DR</code> all become the same signed number
+- Pulling apart foreign-currency transactions into the original amount, the converted amount, and the conversion fee, so the three numbers actually reconcile instead of living in three different places</p>
+<p><strong>Why it's worth paying for:</strong> reconciliation is the part of month-end close nobody bills enough time for, because nobody can predict how many rows will need Googling until they're already deep in the file. Clean, pre-categorised, deduplicated transactions turn that into a review pass — read the line, confirm it, move on — instead of a data-entry job. For a bookkeeper running a dozen clients, that's hours back every single month, and it's hours you can bill for the judgment calls instead of the typing.</p>
+<p><strong>What we won't promise:</strong> that we'll guess your books for you. Some descriptors are genuinely ambiguous — a <code>SP</code> prefix with no other context, a one-off merchant we've never seen — and when we're not confident, we flag it for your review rather than silently assigning a category and hoping. You'll always have the raw descriptor sitting right next to our read of it, so nothing is a black box and nothing gets lost.</p>
+<p>Send us a month of transactions from any account — the messiest one you've got — and we'll clean it for free so you can see exactly what comes back. No commitment, just the before and after, side by side.</p></article><article id="post-6" class="post"><div class="post-kind">Customer · Survey</div><h1>You ran the survey. Now 800 open-ended answers are due Friday.</h1>
+<p>The closed questions were the easy part — a satisfaction score, an NPS number, a department dropdown. Click a few filters and you have a chart. The open-ended question, the one that asked people <em>why</em>, is a different problem entirely: 800 rows of free text, no two phrased the same way, and someone on the leadership team wants "the top themes" by end of week. Reading them one by one isn't a plan. It's a weekend.</p>
+<p><strong>Here's what that actually looks like, before and after:</strong></p>
+<p><em>Before — raw answers to "What's the main reason for your score?":</em></p>
+<pre><code>&quot;Honestly the app crashes every time I try to export a report, it's maddening.&quot;
+&quot;the cost, way too expensive for what you get&quot;
+&quot;price is just too high&quot;
+&quot;it's the pricing, basically&quot;
+</code></pre>
+<p><em>After — coded, themed, and tallied:</em></p>
+<pre><code>Row 1 → codes: [bug_crash, feature_export] · themes: [reliability, reporting] · sentiment: negative
+Rows 2–4 → all three &quot;Other&quot; answers collapse into the existing Price category
+          Before: 3 stray &quot;Other&quot; rows. After: Price count +3, Other count 0.
+</code></pre>
+<p>Those three price complaints were typed three different ways. A keyword search would have missed at least one. Folding them into the right bucket — instead of leaving them as orphan "Other" rows that quietly understate how many people are actually complaining about price — is the whole job.</p>
+<p><strong>What we tidy up, in plain terms:</strong>
+- Sorting hundreds of open-ended answers into themes, with each answer tagged back to the exact text it came from so you can check our work
+- Reconciling "Other, please specify" answers that are really just an existing category restated in the respondent's own words
+- Scoring sentiment on every response — positive, neutral, negative — so you get a distribution, not just a word cloud
+- Flagging low-effort answers ("n/a", ".", a keyboard mash) as junk so they don't silently water down your real themes
+- <strong>Flagging and redacting any personal information respondents accidentally typed into an "anonymous" comment</strong> — a name, an email, a phone number dropped into a box that was never supposed to identify anyone
+- Catching contradictions worth a second look, like a 9/10 score paired with an entirely negative comment</p>
+<p><strong>Why it's worth paying for:</strong> a report built on a 10% sample because nobody had time to read the rest isn't a finding, it's a guess with a chart around it. Turning the full set of responses into themes you can defend — in hours, not the two weeks it'd take a panel of humans to code by hand — means the report that goes to leadership reflects what people actually said, not what you had time to skim.</p>
+<p><strong>The honest part:</strong> we flag the genuinely ambiguous answers rather than forcing them into a category to make the numbers tidy. Some responses are vague enough that a confident code would be a guess dressed up as data. You'll see those flagged, not buried.</p>
+<p>Send us a batch of your survey responses and we'll clean a sample for free — themes, sentiment, and a PII check, so you can see exactly what comes back before you commit to anything.</p></article><article id="post-7" class="post"><div class="post-kind">Customer · Résumé</div><h1>200 résumés, 200 layouts, due Friday</h1>
+<p>Somebody on your team is sitting on a folder of résumés right now — PDFs from three job boards, pasted text from an ATS, a handful forwarded by email — and needs them searchable, comparable, and ranked by Friday. "5+ years, Python, Melbourne" should be a query. Instead it's 200 documents, each laid out however that candidate's template happened to look, and someone reading every single one by eye.</p>
+<p><strong>Here's what that actually looks like, before and after:</strong></p>
+<p><em>Before — one line, buried in a wall of résumé text:</em></p>
+<pre><code>Sr. Softwre Eng, GS, 2019-present
+</code></pre>
+<p><em>After — structured fields you can filter, sort, and search:</em></p>
+<pre><code>title_normalised: Senior Software Engineer
+company_canonical: Goldman Sachs
+start_date: 2019-01 · end_date: present
+seniority: Senior
+title_raw: &quot;Sr. Softwre Eng, GS&quot; (kept for audit)
+</code></pre>
+<p>That's one line out of hundreds. Do it for every candidate and a messy folder becomes a database you can actually screen against.</p>
+<p><strong>What we tidy up, in plain terms:</strong>
+- Job titles and employer names straightened out — typos, abbreviations, and shorthand resolved into something you can group by
+- Dates parsed into clean from–to ranges, even when the résumé says "Summer 2021" or "Jan '20 – present" — with employment gaps and overlaps flagged, not quietly smoothed over
+- Skills tidied into one consistent list, so "Py," "k8s," and "React.js" all show up as the same skill across every candidate
+- The same person applying through LinkedIn, Seek, and your own portal merged into one candidate record — so nobody calls Jordan Lee three times thinking they've found three leads</p>
+<p><strong>Why it's worth paying for:</strong> a recruiter screening 200 résumés a week shouldn't re-read every one from scratch, and a candidate who gets cold-called twice because two job-board exports looked like two different people is a bad first impression you paid to create. Clean, structured candidate data turns screening into a query instead of a slog.</p>
+<p><strong>The honest part — because this is where it matters most:</strong> we only pull out what's actually written on the résumé. We never invent a job title, a skill, or a date because it "sounds right." If a date is ambiguous, or a line is illegible, or a skill is shown as a row of rating boxes with no actual text behind it, that field comes back blank with a note — not a guess dressed up as a fact. The moment a tool fabricates a credential, the whole candidate profile becomes something you can't hand to a client. We'd rather show you a gap than hide one.</p>
+<p>Send us a handful of real résumés — any format, any mess — and we'll clean them for free so you can see exactly what comes back, and exactly what we flagged instead of guessing. No commitment, just proof.</p></article></main>
+</div>
+<script>
+(function(){
+  var body=document.body, buttons=[].slice.call(document.querySelectorAll('.theme-btn'));
+  var descs=[].slice.call(document.querySelectorAll('.theme-desc'));
+  function apply(id){
+    body.dataset.theme=id;
+    document.documentElement.style.colorScheme = (id==='daylight') ? 'light' : 'dark';
+    buttons.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.set===id);});
+    descs.forEach(function(d){d.classList.toggle('on', d.dataset.for===id);});
+    try{localStorage.setItem('dc-theme',id);}catch(e){}
+  }
+  buttons.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.set);});});
+  var saved=null; try{saved=localStorage.getItem('dc-theme');}catch(e){}
+  apply(saved||body.dataset.theme||'navy');
+})();
+</script>
+</body>
+</html>
